@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth App</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #a8c8e8 0%, #c5b8e8 30%, #e8c5d0 60%, #f0d5b8 100%);
+  }
+
+  .card {
+    background: #fdf8f0;
+    border-radius: 24px;
+    padding: 40px 36px;
+    width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+  }
+
+  h2 {
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    color: #222;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .input-group {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .input-group input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: 'Nunito', sans-serif;
+    background: #fff;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: #7eb8f7;
+  }
+
+  .input-group .icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+    font-size: 16px;
+  }
+
+  .input-group.has-icon input {
+    padding-left: 40px;
+  }
+
+  .toggle-pw {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #aaa;
+    background: none;
+    border: none;
+    font-size: 18px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(90deg, #5ecfa0, #5ab4f0);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-logout {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(90deg, #f78fb3, #f0697a);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn-logout:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .footer-text {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #888;
+  }
+
+  .footer-text a {
+    color: #5ab4f0;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .error {
+    color: #e05555;
+    font-size: 13px;
+    margin-top: -10px;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+
+  /* Profile */
+  .profile-icon {
+    width: 72px;
+    height: 72px;
+    background: #5ab4f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+
+  .profile-icon svg { width: 40px; height: 40px; fill: #fff; }
+
+  .profile-name {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #222;
+    margin-bottom: 20px;
+  }
+
+  .info-box {
+    background: #eef4fb;
+    border-radius: 14px;
+    padding: 18px 20px;
+    font-size: 14px;
+    color: #444;
+    line-height: 2;
+  }
+
+  .info-box span { font-weight: 700; color: #222; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<!-- SIGN UP CARD -->
+<div class="card" id="signup-card">
+  <h2>Sign Up</h2>
+  <p class="subtitle">Create your account to get started</p>
+
+  <div class="input-group">
+    <input type="text" id="su-username" placeholder="Username" />
+  </div>
+
+  <div class="input-group has-icon">
+    <span class="icon">✉</span>
+    <input type="email" id="su-email" placeholder="Email" />
+  </div>
+
+  <div class="input-group">
+    <input type="password" id="su-password" placeholder="Password" />
+    <button class="toggle-pw" onclick="togglePw('su-password', this)">👁</button>
+  </div>
+
+  <div class="input-group">
+    <input type="password" id="su-confirm" placeholder="Confirm your password" />
+  </div>
+
+  <div class="error hidden" id="su-error"></div>
+
+  <button class="btn-primary" onclick="signup()">Sign Up</button>
+
+  <p class="footer-text">Already have an account? <a onclick="show('login-card')">Login</a></p>
+</div>
+
+<!-- LOGIN CARD -->
+<div class="card hidden" id="login-card">
+  <h2>Login</h2>
+  <p class="subtitle">Welcome back! Please login.</p>
+
+  <div class="input-group has-icon">
+    <span class="icon">✉</span>
+    <input type="email" id="li-email" placeholder="Email" />
+  </div>
+
+  <div class="input-group">
+    <input type="password" id="li-password" placeholder="Password" />
+    <button class="toggle-pw" onclick="togglePw('li-password', this)">👁</button>
+  </div>
+
+  <div class="error hidden" id="li-error"></div>
+
+  <button class="btn-primary" onclick="login()">Login</button>
+
+  <p class="footer-text">Don't have an account? <a onclick="show('signup-card')">Sign Up</a></p>
+</div>
+
+<!-- PROFILE / WELCOME CARD -->
+<div class="card hidden" id="profile-card">
+  <div class="profile-icon">
+    <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+  </div>
+  <p class="profile-name" id="welcome-name">Welcome Back!</p>
+
+  <div class="info-box">
+    <div><span>Email:</span> <span id="profile-email"></span></div>
+    <div><span>User ID:</span> <span id="profile-id"></span></div>
+  </div>
+
+  <button class="btn-logout" onclick="logout()">Logout</button>
+</div>
+
+<script>
+  // Simple in-memory user store
+  let users = JSON.parse(localStorage.getItem('auth_users') || '[]');
+  let nextId = users.length ? Math.max(...users.map(u => u.id)) + 1 : 1;
+
+  function show(id) {
+    document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁';
+    }
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function hideError(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  function signup() {
+    hideError('su-error');
+    const username = document.getElementById('su-username').value.trim();
+    const email = document.getElementById('su-email').value.trim();
+    const password = document.getElementById('su-password').value;
+    const confirm = document.getElementById('su-confirm').value;
+
+    if (!username || !email || !password || !confirm) {
+      return showError('su-error', 'All fields are required.');
+    }
+    if (password !== confirm) {
+      return showError('su-error', 'Passwords do not match.');
+    }
+    if (users.find(u => u.email === email)) {
+      return showError('su-error', 'Email already registered.');
+    }
+
+    const user = { id: nextId++, username, email, password };
+    users.push(user);
+    localStorage.setItem('auth_users', JSON.stringify(users));
+
+    showProfile(user);
+  }
+
+  function login() {
+    hideError('li-error');
+    const email = document.getElementById('li-email').value.trim();
+    const password = document.getElementById('li-password').value;
+
+    const user = users.find(u => u.email === email && u.password === password);
+    if (!user) {
+      return showError('li-error', 'Invalid email or password.');
+    }
+    showProfile(user);
+  }
+
+  function showProfile(user) {
+    document.getElementById('welcome-name').textContent = 'Welcome Back, ' + user.username + '!';
+    document.getElementById('profile-email').textContent = user.email;
+    document.getElementById('profile-id').textContent = '#' + user.id;
+    show('profile-card');
+  }
+
+  function logout() {
+    show('login-card');
+  }
+
+  // Auto-login if session stored
+  const session = sessionStorage.getItem('current_user');
+  if (session) showProfile(JSON.parse(session));
+</script>
+</body>
+</html>
